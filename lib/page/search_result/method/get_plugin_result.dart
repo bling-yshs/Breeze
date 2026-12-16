@@ -25,7 +25,7 @@ Future<BlocState> getPluginSearchResult(
     caseSensitive: false,
   ).hasMatch(keyword);
   final useJmWeb =
-      pluginId == 'bf99008d-010b-4f17-ac7c-61a9b57dc3d9' &&
+      pluginId == jmWebSearchPluginId &&
       !directId &&
       (extern['path']?.toString().trim().isEmpty ?? true);
   final response = useJmWeb

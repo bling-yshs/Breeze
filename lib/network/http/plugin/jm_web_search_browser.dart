@@ -140,9 +140,16 @@ class _JmSearchBrowserState extends State<_JmSearchBrowser> {
       }
       final expected = widget.uri.queryParameters;
       final actual = uri.queryParameters;
-      const defaults = {'page': '1', 'main_tag': '0', 'o': 'mr', 't': 'a'};
-      for (final key in ['search_query', 'page', 'main_tag', 'o', 't']) {
-        if ((actual[key] ?? defaults[key]) != expected[key]) {
+      const defaults = {
+        'page': '1',
+        'main_tag': '0',
+        'o': 'mr',
+        't': 'a',
+        'y': '0',
+        'mo': '0',
+      };
+      for (final key in ['search_query', ...defaults.keys]) {
+        if ((actual[key] ?? defaults[key]) != (expected[key] ?? defaults[key])) {
           return;
         }
       }

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:zephyr/config/router/router.gr.dart';
 import 'package:zephyr/network/http/plugin/unified_comic_plugin.dart';
 import 'package:zephyr/page/search/cubit/search_cubit.dart';
+import 'package:zephyr/page/search/widget/jm_date_filter.dart';
 import 'package:zephyr/page/search/widget/search_input_dialog.dart';
 import 'package:zephyr/page/search_result/bloc/search_bloc.dart';
 import 'package:zephyr/i18n/strings.g.dart';
@@ -131,6 +132,9 @@ class SearchResultBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1); // 高度要加上分割线
 
+  /// 加载图源 [from] 的高级搜索选项，并用 [extern] 恢复筛选值。
+  ///
+  /// 返回可用的搜索方案，加载失败或没有可用字段时返回空值。
   Future<_AdvancedSearchScheme?> _loadAdvancedSearchScheme(
     String from,
     Map<String, dynamic> extern,
@@ -153,13 +157,13 @@ class SearchResultBar extends StatelessWidget implements PreferredSizeWidget {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
-      if (fields.isEmpty) {
-        return null;
-      }
-
       final values = Map<String, dynamic>.from(
         (data['values'] as Map?) ?? const <String, dynamic>{},
       );
+      addJmDateFields(from, extern, fields, values);
+      if (fields.isEmpty) {
+        return null;
+      }
       _mergeExternValues(fields, extern, values);
       return _AdvancedSearchScheme(
         source: response['source']?.toString() ?? from,
@@ -283,11 +287,12 @@ class _PluginAdvancedSearchDialogState
     );
   }
 
+  /// 使用 [context] 和字段配置 [field] 构建控件，返回当前可见的筛选项。
   Widget _buildField(BuildContext context, Map<String, dynamic> field) {
     final key = field['key']?.toString() ?? '';
     final label = field['label']?.toString() ?? key;
     final kind = field['kind']?.toString() ?? 'choice';
-    if (key.isEmpty) {
+    if (key.isEmpty || (key == 'jmMonth' && _values['jmYear'] == 0)) {
       return const SizedBox.shrink();
     }
 
@@ -430,6 +435,9 @@ class _PluginAdvancedSearchDialogState
                   }
                   setState(() {
                     _values[key] = option['value'];
+                    if (key == 'jmYear' && option['value'] == 0) {
+                      _values['jmMonth'] = 0;
+                    }
                   });
                 },
               );

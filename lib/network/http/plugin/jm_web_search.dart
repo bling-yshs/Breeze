@@ -4,6 +4,8 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:zephyr/network/http/plugin/jm_web_search_browser.dart';
 import 'package:zephyr/network/http/wind_http.dart';
 
+const jmWebSearchPluginId = 'bf99008d-010b-4f17-ac7c-61a9b57dc3d9';
+
 /// 从禁漫网页搜索结果提取漫画、点赞数量及分页信息。
 ///
 /// [pluginId] 用于关联图源，[keyword] 保留网页支持的包含和排除语法，
@@ -18,6 +20,8 @@ Future<Map<String, dynamic>> searchJmWeb({
 }) async {
   final sortBy = int.tryParse(extern['sortBy']?.toString() ?? '') ?? 1;
   final order = extern['sort']?.toString().trim();
+  final year = int.tryParse(extern['jmYear']?.toString() ?? '') ?? 0;
+  final month = int.tryParse(extern['jmMonth']?.toString() ?? '') ?? 0;
   final searchUri = Uri.https('18comic.vip', '/search/photos', {
     'main_tag': (extern['main_tag'] ?? 0).toString(),
     'search_query': keyword.trim(),
@@ -30,7 +34,12 @@ Future<Map<String, dynamic>> searchJmWeb({
             4 => 'tf',
             _ => 'mr',
           },
-    't': (extern['t'] ?? 'a').toString(),
+    if (year > 0) ...{
+      't': 'c',
+      'y': year.toString(),
+      'mo': month.toString(),
+    } else
+      't': (extern['t'] ?? 'a').toString(),
   });
   final String html;
   final Uri baseUri;
