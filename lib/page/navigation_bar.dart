@@ -15,7 +15,6 @@ import 'package:zephyr/service/download/download_queue_manager.dart';
 import 'package:zephyr/page/comic_follow/cubit/comic_follow_cubit.dart';
 import 'package:zephyr/service/lifecycle/foreground_task/foreground_task_service.dart';
 import 'package:zephyr/service/lifecycle/notification_service.dart';
-import 'package:zephyr/service/update/check_update.dart';
 import 'package:zephyr/util/context/context_extensions.dart';
 import 'package:zephyr/util/error_filter.dart';
 import 'package:zephyr/util/manage_cache.dart';
@@ -57,11 +56,11 @@ class _NavigationBarState extends State<NavigationBar> {
   bool _isInitializingNotifications = false;
   static bool _followUpdateChecked = false;
 
+  /// 初始化导航状态，并在首帧渲染后启动同步、缓存管理和下载任务。
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      checkUpdate(context);
       _autoSync();
       manageCacheSize(context);
       DownloadQueueManager.instance.resetStuckTasks();
